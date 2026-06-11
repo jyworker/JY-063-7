@@ -11,7 +11,7 @@ import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
 
-public class Jpanel extends JPanel implements MouseListener {
+public class Jpanel extends JPanel implements MouseListener, LanguageManager.LanguageChangeListener {
     /**图片路径*/
     String path = System.getProperty("user.dir") + File.separator + "src" + File.separator + "resource" + File.separator;
 
@@ -33,6 +33,7 @@ public class Jpanel extends JPanel implements MouseListener {
     Button cancelButton = new Button(100, 580, 182, 52, "cancelbutton.png", "cancelbuttondown.png");      //创建悔棋按钮实例对象
 
     public Jpanel() {
+        LanguageManager.getInstance().addLanguageChangeListener(this);
 
         //设置布局
         setLayout(null);
@@ -53,7 +54,7 @@ public class Jpanel extends JPanel implements MouseListener {
             chessboard = ImageIO.read(new File(path + "image/chessboard.png"));        //获取棋盘图片
         } catch (IOException e) {
             e.printStackTrace();
-            System.out.println("图片未找到");
+            System.out.println(LanguageManager.getInstance().getString("error.imageNotFound"));
         }
 
         //按钮点击事件
@@ -138,15 +139,16 @@ int count = 0;
             cancelButton.setVisible(false);     //悔棋按钮
 
             //游戏结束后，绘制步数
-            Font f = new Font("楷体", 3, 40);
+            steps = LanguageManager.getInstance().getString("game.winSteps", chess.step);
+            Font f = LanguageManager.getInstance().getFont(3, 40);
             g.setFont(f);
             g.drawString(steps, 370, 350);
         } else {
 
             //游戏内，绘制步数
-            Font f = new Font("楷体", 3, 40);
+            steps = LanguageManager.getInstance().getString("game.steps", chess.step);
+            Font f = LanguageManager.getInstance().getFont(3, 40);
             g.setFont(f);
-            steps = "步数：" + chess.step;
             g.drawString(steps, 0, 300);
         }
 
@@ -158,7 +160,7 @@ int count = 0;
         if(computer && chess.downChesser){
             Computer.xx = 0;
             Computer.yy = 0;
-            System.out.println("开始调用人机吃子预判");
+            System.out.println(LanguageManager.getInstance().getString("debug.aiStart"));
             click = Computer.computerPlayer(chessMap);
                     //click = Computer.compterRandom(chessMap,0,0);      //黑棋用人机操控
                     //chess.selectChess(chessMap, click[0], click[1]);     //更改棋子选中状态
@@ -225,5 +227,10 @@ int count = 0;
 
     public void mouseExited(MouseEvent e) {
 
+    }
+
+    @Override
+    public void onLanguageChanged(String newLanguage) {
+        repaint();
     }
 }

@@ -50,7 +50,7 @@ public class Chess {
     /**获取棋子以及下棋方标题图片*/
     public Chess() {
         try {
-            System.out.println(path);
+            System.out.println(LanguageManager.getInstance().getString("debug.path", path));
             //获取黑棋子图片
             piece0 = ImageIO.read(new File(path + "image/piece0.png"));
             //获取黑棋子选中图片

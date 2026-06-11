@@ -5,13 +5,15 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.event.ItemEvent;
+import java.awt.event.ItemListener;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.UnsupportedEncodingException;
 
-public class FirstJpanel extends Jpanel {
+public class FirstJpanel extends Jpanel implements LanguageManager.LanguageChangeListener {
     /**图片路径*/
     String path = System.getProperty("user.dir") + File.separator + "src" + File.separator + "resource" + File.separator;
 
@@ -33,7 +35,11 @@ public class FirstJpanel extends Jpanel {
     Button tableButton = new Button(100, 500, 182, 52, "tablebutton.png", "tablebuttondown.png");     //创建排行榜按钮实例对象
     Button backButton = new Button(100, 500, 182, 52, "backbutton.png", "backbuttondown.png");        //创建返回按钮实例对象
 
+    JLabel languageLabel;
+    JComboBox<String> languageComboBox;
+
     public FirstJpanel() {
+        LanguageManager.getInstance().addLanguageChangeListener(this);
 
         //设置布局，并添加按钮
         setLayout(null);
@@ -42,6 +48,8 @@ public class FirstJpanel extends Jpanel {
         add(tableButton);
         backButton.setVisible(false);       //返回按钮隐藏
         add(backButton);
+
+        initLanguageSelector();
 
         //创建背景音乐实例对象并播放
         try {
@@ -70,7 +78,7 @@ public class FirstJpanel extends Jpanel {
             table = ImageIO.read(new File(path + "image/table.png"));     //获取排行榜图片
         } catch (IOException e) {
             e.printStackTrace();
-            System.out.println("图片未找到");
+            System.out.println(LanguageManager.getInstance().getString("error.imageNotFound"));
         }
 
         //按钮点击事件
@@ -79,13 +87,20 @@ public class FirstJpanel extends Jpanel {
 
                 Sound.buttonDown();     //播放按钮按下音效
 
+                LanguageManager lm = LanguageManager.getInstance();
                 //选择模式对话框
-                int select = JOptionPane.showConfirmDialog(null, "是否选择人机对弈模式", "模式选择", JOptionPane.YES_NO_CANCEL_OPTION, JOptionPane.QUESTION_MESSAGE);
+                int select = JOptionPane.showConfirmDialog(null,
+                        lm.getString("dialog.selectMode"),
+                        lm.getString("dialog.selectModeTitle"),
+                        JOptionPane.YES_NO_CANCEL_OPTION, JOptionPane.QUESTION_MESSAGE);
                 switch (select) {
 
                     //是按钮（人机模式）
                     case 0: {
-                        JOptionPane.showMessageDialog(null, "电脑为黑棋下棋方", "提示信息", JOptionPane.INFORMATION_MESSAGE);
+                        JOptionPane.showMessageDialog(null,
+                                lm.getString("dialog.computerPlayerInfo"),
+                                lm.getString("dialog.infoTitle"),
+                                JOptionPane.INFORMATION_MESSAGE);
                         Jpanel.computer = true;     //切换为人机模式
                         switchJpanel();     //面板切换
                         break;
@@ -131,6 +146,87 @@ public class FirstJpanel extends Jpanel {
         });
     }
 
+    private void initLanguageSelector() {
+        LanguageManager lm = LanguageManager.getInstance();
+
+        languageLabel = new JLabel(lm.getString("ui.language") + ":");
+        languageLabel.setBounds(780, 20, 80, 30);
+        languageLabel.setForeground(Color.WHITE);
+        languageLabel.setFont(lm.getFont(Font.BOLD, 16));
+        add(languageLabel);
+
+        String[] languages = {
+                lm.getString("ui.languageZh"),
+                lm.getString("ui.languageEn"),
+                lm.getString("ui.languageJa")
+        };
+        languageComboBox = new JComboBox<>(languages);
+        languageComboBox.setBounds(780, 55, 120, 30);
+        languageComboBox.setFont(lm.getFont(Font.PLAIN, 14));
+
+        String currentLang = lm.getLanguage();
+        switch (currentLang) {
+            case LanguageManager.LANG_EN_US:
+                languageComboBox.setSelectedIndex(1);
+                break;
+            case LanguageManager.LANG_JA_JP:
+                languageComboBox.setSelectedIndex(2);
+                break;
+            case LanguageManager.LANG_ZH_CN:
+            default:
+                languageComboBox.setSelectedIndex(0);
+                break;
+        }
+
+        languageComboBox.addItemListener(new ItemListener() {
+            @Override
+            public void itemStateChanged(ItemEvent e) {
+                if (e.getStateChange() == ItemEvent.SELECTED) {
+                    int index = languageComboBox.getSelectedIndex();
+                    switch (index) {
+                        case 0:
+                            lm.setLanguage(LanguageManager.LANG_ZH_CN);
+                            break;
+                        case 1:
+                            lm.setLanguage(LanguageManager.LANG_EN_US);
+                            break;
+                        case 2:
+                            lm.setLanguage(LanguageManager.LANG_JA_JP);
+                            break;
+                    }
+                }
+            }
+        });
+
+        add(languageComboBox);
+    }
+
+    private void updateLanguageUI() {
+        LanguageManager lm = LanguageManager.getInstance();
+        languageLabel.setText(lm.getString("ui.language") + ":");
+        languageLabel.setFont(lm.getFont(Font.BOLD, 16));
+        languageComboBox.setFont(lm.getFont(Font.PLAIN, 14));
+
+        languageComboBox.removeAllItems();
+        languageComboBox.addItem(lm.getString("ui.languageZh"));
+        languageComboBox.addItem(lm.getString("ui.languageEn"));
+        languageComboBox.addItem(lm.getString("ui.languageJa"));
+
+        String currentLang = lm.getLanguage();
+        switch (currentLang) {
+            case LanguageManager.LANG_EN_US:
+                languageComboBox.setSelectedIndex(1);
+                break;
+            case LanguageManager.LANG_JA_JP:
+                languageComboBox.setSelectedIndex(2);
+                break;
+            case LanguageManager.LANG_ZH_CN:
+            default:
+                languageComboBox.setSelectedIndex(0);
+                break;
+        }
+    }
+
     //面板切换
     public void switchJpanel() {
         Chess.step = 0;     //重置步数
@@ -170,11 +266,11 @@ public class FirstJpanel extends Jpanel {
 
             //绘制排行榜数据
             if (backButton.isVisible()) {
-                Font f = new Font("微软雅黑", Font.BOLD + Font.ITALIC, 40);
+                Font f = LanguageManager.getInstance().getFont(Font.BOLD + Font.ITALIC, 40);
                 g.setColor(Color.RED);
                 g.setFont(f);
                 for (int x = 2; x >= 0; x--) {
-                    dateRow = "第 " + (3 - x) + " 名：" + tableDate[x];
+                    dateRow = LanguageManager.getInstance().getString("game.rank", (3 - x), tableDate[x]);
                     g.drawString(dateRow, 550, 250 + (100 * (2 - x)));
                 }
             }
@@ -183,6 +279,8 @@ public class FirstJpanel extends Jpanel {
             add(startButton);
             add(tableButton);
             add(backButton);
+            add(languageLabel);
+            add(languageComboBox);
             startButton.requestFocus();
             tableButton.requestFocus();
             backButton.requestFocus();
@@ -194,5 +292,11 @@ public class FirstJpanel extends Jpanel {
             enterGameSound.play();
             musicSwitch = false;
         }
+    }
+
+    @Override
+    public void onLanguageChanged(String newLanguage) {
+        updateLanguageUI();
+        repaint();
     }
 }

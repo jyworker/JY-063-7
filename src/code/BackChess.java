@@ -14,7 +14,11 @@ public class BackChess {
             backFlag = false;
             return true;        //代表已经悔棋了
         }else{
-            JOptionPane.showMessageDialog(null,"不能悔棋！","错误操作",JOptionPane.PLAIN_MESSAGE);
+            LanguageManager lm = LanguageManager.getInstance();
+            JOptionPane.showMessageDialog(null,
+                    lm.getString("dialog.cannotUndo"),
+                    lm.getString("dialog.errorTitle"),
+                    JOptionPane.PLAIN_MESSAGE);
             return false;       //代表没有悔棋
         }
     }
